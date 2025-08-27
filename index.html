@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Modular - CNCI</title>
+    <!-- Incluir la fuente Inter desde Google Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <!-- Incluir Tailwind CSS desde CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Incluir Chart.js para las gráficas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Estilos personalizados para la aplicación */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #2a6aff, #ff8500);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+            transition: background 0.5s ease-in-out;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            transition: all 0.5s ease-in-out;
+        }
+
+        .login-card {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            transition: transform 0.3s ease-in-out;
+            transform: scale(1);
+        }
+
+        .login-card:hover {
+            transform: scale(1.02);
+        }
+
+        .dashboard-card, .admin-card {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            min-height: 80vh;
+            transition: all 0.5s ease-in-out;
+        }
+
+        .input-field {
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            width: 100%;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #2a6aff;
+            box-shadow: 0 0 0 3px rgba(42, 106, 255, 0.2);
+        }
+
+        .btn-primary {
+            background-color: #2a6aff;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-primary:hover {
+            background-color: #1f50c0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary {
+            background-color: #ff8500;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #cc6b00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .btn-danger:hover {
+            background-color: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            font-weight: 500;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .tab-btn.active {
+            background-color: #2a6aff;
+            color: white;
+        }
+        
+        /* Estilos para las pestañas de las tarjetas */
+        .card-tab {
+            padding: 0.5rem 1rem;
+            border: 2px solid;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .card-tab.active-tab {
+            background-color: var(--card-color); /* Color de la tarjeta */
+            color: white;
+        }
+        
+        /* Estilos para la tabla de administrador */
+        .admin-table-container {
+            overflow-x: auto;
+        }
+
+        .admin-table {
+            width: 100%;
+            min-width: 800px;
+            border-collapse: collapse;
+        }
+
+        .admin-table th, .admin-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .admin-table th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+            color: #4b5563;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 90%;
+            animation: fadeIn 0.3s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close-btn:hover, .close-btn:focus {
+            color: #333;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-blue-200">
+
+    <div id="app" class="container">
+        <!-- Contenedor principal de la aplicación -->
+        <div id="login-view" class="flex flex-col items-center justify-center p-4">
+            <!-- Vista de Login -->
+            <div class="login-card">
+                <img src="https://i.ibb.co/m5QcyKWg/Logo-CNCI.png" alt="Logo CNCI Virtual" class="mx-auto w-40 mb-4">
+                <h1 id="login-title" class="text-2xl font-bold mb-1 text-gray-800">Evaluación Modular – Departamento de Servicios Estudiantiles 🎯</h1>
+                <p id="login-subtitle" class="text-md text-gray-600 mb-4">Módulo M8, Agosto 2025 📅</p>
+                <p id="login-description" class="text-lg text-gray-700 mb-6">Consulta tu desempeño del módulo de manera detallada ingresando tu usuario Vici. 👇</p>
+                <input type="text" id="userInput" class="input-field mb-4" placeholder="Ingresa tu usuario">
+                <button id="loginBtn" class="w-full btn-primary text-lg">Consultar mi Evaluación 🚀</button>
+            </div>
+        </div>
+
+        <div id="dashboard-view" class="hidden">
+            <!-- Vista del Dashboard -->
+            <div class="flex justify-end p-4">
+                <button id="logoutBtn" class="btn-secondary">Volver al Login 🔙</button>
+            </div>
+            <div class="dashboard-card">
+                <h1 id="dashboard-title" class="text-3xl font-bold text-center mb-6">Resultados de Evaluación 📊</h1>
+                <p id="user-name" class="text-center text-lg mb-8"></p>
+
+                <!-- Menú de pestañas -->
+                <div class="flex justify-center space-x-2 md:space-x-4 mb-6 p-2 bg-gray-100 rounded-xl">
+                    <button class="tab-btn active" data-tab="resumen">Resumen General 📈</button>
+                    <button class="tab-btn" data-tab="tendencias">Tendencias 🚀</button>
+                    <button class="tab-btn" data-tab="insignias">Insignias 🏆</button>
+                    <button class="tab-btn" data-tab="mejora">Plan de Mejora 📝</button>
+                </div>
+
+                <!-- Contenido de las pestañas -->
+                <div id="tab-content">
+                    <!-- Resumen General -->
+                    <div id="resumen-content" class="tab-pane">
+                        <!-- Secciones de Calificación General y Meta de Llamadas -->
+                        <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0 md:space-x-4 mb-8">
+                            <div class="bg-gray-100 p-6 rounded-xl w-full flex flex-col items-start shadow-sm">
+                                <span class="font-semibold text-lg mb-2">Calificación General 🌟</span>
+                                <div class="w-full bg-gray-200 rounded-full h-4 relative overflow-hidden">
+                                    <div id="general-score-bar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                                </div>
+                                <span id="general-score-value" class="mt-2 text-sm font-medium">0%</span>
+                            </div>
+                            <div class="bg-gray-100 p-6 rounded-xl w-full flex flex-col items-start shadow-sm">
+                                <span class="font-semibold text-lg mb-2">Meta de Llamadas 📞</span>
+                                <div class="w-full bg-gray-200 rounded-full h-4 relative overflow-hidden">
+                                    <div id="calls-goal-bar" class="h-full bg-orange-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                                </div>
+                                <span id="calls-goal-value" class="mt-2 text-sm font-medium">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Tarjetas de Categorías de Evaluación -->
+                        <div id="categories-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Las tarjetas se generarán aquí con JavaScript -->
+                        </div>
+
+                        <!-- Sección de Comentarios Generales -->
+                        <div class="mt-10 p-6 bg-gray-100 rounded-xl shadow-sm">
+                            <h3 class="text-xl font-bold mb-4">Comentarios generales del Supervisor 💬</h3>
+                            <p id="supervisor-comments" class="text-gray-700 leading-relaxed italic"></p>
+                        </div>
+                        
+                        <!-- Botón de Detalles de Evaluación -->
+                        <div class="text-center mt-8">
+                            <a href="#" target="_blank" class="btn-primary inline-block" id="evaluation-details-link">Detalles de Evaluación 🔍</a>
+                        </div>
+                    </div>
+
+                    <!-- Tendencias -->
+                    <div id="tendencias-content" class="tab-pane hidden">
+                        <div class="bg-gray-100 p-6 rounded-xl shadow-sm mb-6">
+                            <h3 class="text-xl font-bold text-center mb-4">Gráfica Anual de Desempeño 📊</h3>
+                            <div class="flex flex-wrap justify-center gap-2 mb-4">
+                                <button class="btn-tab btn-toggle bg-gray-200 px-4 py-2 rounded-xl text-sm" data-category="Retención">Retención 📈</button>
+                                <button class="btn-tab btn-toggle bg-gray-200 px-4 py-2 rounded-xl text-sm" data-category="Reincorporación">Reincorporación 🔄</button>
+                                <button class="btn-tab btn-toggle bg-gray-200 px-4 py-2 rounded-xl text-sm" data-category="Procesos">Procesos ⚙️</button>
+                                <button class="btn-tab btn-toggle bg-gray-200 px-4 py-2 rounded-xl text-sm" data-category="Productividad">Productividad 💪</button>
+                                <button class="btn-tab btn-toggle bg-gray-200 px-4 py-2 rounded-xl text-sm" data-category="Atención">Atención 🤝</button>
+                                <button class="btn-tab btn-toggle bg-gray-200 px-4 py-2 rounded-xl text-sm" data-category="Actividades Administrativas">Actividades Administrativas 📝</button>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-2 mb-6">
+                                <button id="selectAllBtn" class="btn-tab bg-blue-500 text-white px-4 py-2 rounded-xl text-sm hover:bg-blue-600 transition-colors">Seleccionar Todo ✅</button>
+                                <button id="deselectAllBtn" class="btn-tab bg-red-500 text-white px-4 py-2 rounded-xl text-sm hover:bg-red-600 transition-colors">Desactivar Todo ❌</button>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Comparativa Mensual -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            <div class="bg-gray-100 p-6 rounded-xl shadow-sm text-center">
+                                <h4 class="font-bold text-lg mb-2">Hace 2 Meses</h4>
+                                <p id="score-2-months-ago" class="text-4xl font-extrabold text-gray-800">90</p>
+                                <span class="text-sm font-medium text-gray-500">📈</span>
+                            </div>
+                            <div class="bg-gray-100 p-6 rounded-xl shadow-sm text-center">
+                                <h4 class="font-bold text-lg mb-2">Mes Anterior</h4>
+                                <p id="score-last-month" class="text-4xl font-extrabold text-gray-800">91</p>
+                                <span class="text-sm font-medium text-gray-500">📈</span>
+                            </div>
+                            <div class="bg-gray-100 p-6 rounded-xl shadow-sm text-center">
+                                <h4 class="font-bold text-lg mb-2">Mes Actual</h4>
+                                <p id="score-current-month" class="text-4xl font-extrabold text-gray-800">92</p>
+                                <span class="text-sm font-medium text-gray-500">📈</span>
+                            </div>
+                        </div>
+
+                        <!-- Métricas Destacadas -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-green-100 p-6 rounded-xl shadow-sm flex flex-col justify-between h-full">
+                                <h4 class="font-bold text-lg mb-2 text-green-700">La mayor mejora ✅</h4>
+                                <p id="major-improvement-text" class="text-green-800 leading-relaxed italic"></p>
+                            </div>
+                            <div class="bg-red-100 p-6 rounded-xl shadow-sm flex flex-col justify-between h-full">
+                                <h4 class="font-bold text-lg mb-2 text-red-700">Área Crítica ⚠️</h4>
+                                <p id="critical-area-text" class="text-red-800 leading-relaxed italic"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Insignias -->
+                    <div id="insignias-content" class="tab-pane hidden">
+                        <div class="bg-gray-100 p-6 rounded-xl shadow-sm mb-6">
+                            <h3 class="text-xl font-bold mb-4">Tus Insignias 🏅</h3>
+                            <div id="insignias-list" class="space-y-4">
+                                <!-- Las insignias se generarán aquí -->
+                            </div>
+                        </div>
+                        <div class="bg-gray-100 p-6 rounded-xl shadow-sm">
+                            <h3 class="text-xl font-bold mb-4">Próximas Insignias 🌟</h3>
+                            <div id="proximas-insignias-list" class="space-y-4">
+                                <!-- Las próximas insignias se generarán aquí -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plan de Mejora -->
+                    <div id="mejora-content" class="tab-pane hidden">
+                        <div class="bg-gray-100 p-6 rounded-xl shadow-sm">
+                            <h3 class="text-xl font-bold mb-4">Plan de Mejora 📝</h3>
+                            <p class="text-gray-700 leading-relaxed mb-6" id="improvement-plan-text">Instrucciones para el Plan de Mejora. A partir de los resultados de tu evaluación, identifica de 3 a 4 áreas de oportunidad y describe acciones concretas que puedas implementar para mejorarlas. Indica el plazo estimado y cómo darás seguimiento a cada acción. Sé específico y realista para facilitar el cumplimiento y la evaluación de avances. Ingresa al siguiente enlace, redacta y establece tu plan de mejora antes del 11 de septiembre de 2025.</p>
+                            <div class="text-center">
+                                <a href="#" target="_blank" class="btn-primary inline-block" id="improvement-plan-link">Crear mi Plan de Mejora ✍️</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        
+        <div id="admin-view" class="hidden flex-col items-center justify-center min-h-screen p-4">
+            <!-- Vista de Administrador -->
+            <div class="admin-card">
+                <div class="flex justify-between items-center mb-6">
+                    <button id="admin-logoutBtn" class="btn-secondary">Volver al Login 🔙</button>
+                    <h1 class="text-3xl font-bold text-gray-800">Panel de Administrador 👑</h1>
+                    <button id="admin-empty-table-btn" class="btn-danger flex items-center">Vaciar tabla 🗑️</button>
+                </div>
+
+                <!-- Sección de Edición General -->
+                <div class="p-6 bg-gray-100 rounded-xl shadow-sm mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">Edición General 📄</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="editLoginTitle" class="block text-sm font-medium text-gray-700 mb-1">Título de Login</label>
+                            <input type="text" id="editLoginTitle" class="input-field">
+                        </div>
+                        <div>
+                            <label for="editLoginSubtitle" class="block text-sm font-medium text-gray-700 mb-1">Subtítulo de Login</label>
+                            <input type="text" id="editLoginSubtitle" class="input-field">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="editLoginDescription" class="block text-sm font-medium text-gray-700 mb-1">Descripción de Login</label>
+                            <textarea id="editLoginDescription" class="input-field h-24"></textarea>
+                        </div>
+                    </div>
+                    <div class="text-right mt-4">
+                        <button id="saveGeneralChangesBtn" class="btn-primary">Guardar Cambios ✅</button>
+                    </div>
+                </div>
+
+                <!-- Sección de Tabla de Edición de Usuarios -->
+                <div class="p-6 bg-gray-100 rounded-xl shadow-sm mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center justify-between">
+                        Tabla de Edición de Usuarios 📝
+                        <button id="add-user-btn" class="btn-primary text-sm px-4 py-2">Añadir Usuario ➕</button>
+                    </h2>
+                    <div class="admin-table-container">
+                        <table id="user-edit-table" class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>Nombre</th>
+                                    <th>Rol</th>
+                                    <th>Puntaje Gral.</th>
+                                    <th>Meta Llamadas</th>
+                                    <th>Comentarios</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="user-table-body">
+                                <!-- Filas de usuarios se generarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Sección de Edición de Categorías y Criterios -->
+                <div class="p-6 bg-gray-100 rounded-xl shadow-sm mb-8">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Edición de Categorías y Criterios 🏷️</h2>
+                    <p class="text-gray-600 mb-4">Edita los nombres y criterios de las categorías de evaluación. Los puntajes se editan individualmente en la ventana de Detalles del usuario.</p>
+                    <div class="text-center">
+                        <button id="edit-categories-btn" class="btn-primary">Editar Categorías y Criterios 🔧</button>
+                    </div>
+                </div>
+
+                <!-- Sección de Edición de Tendencias -->
+                <div class="p-6 bg-gray-100 rounded-xl shadow-sm">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Edición de Tendencias 📈</h2>
+                    <p class="text-gray-600 mb-4">Edita, añade o elimina las categorías del gráfico de tendencias anual.</p>
+                    <div class="text-center">
+                        <button id="edit-tendencies-btn" class="btn-primary">Editar Tendencias 🚀</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="error-message" class="hidden fixed bottom-4 right-4 bg-red-600 text-white p-4 rounded-xl shadow-lg transition-transform duration-300 transform translate-x-full">
+            <p id="error-text"></p>
+        </div>
+    </div>
+    
+    <!-- Modal de confirmación para Vaciar Tabla -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content text-center max-w-sm">
+            <h3 class="text-2xl font-bold mb-4">⚠️ Confirmación de Eliminación ⚠️</h3>
+            <p class="text-gray-700 mb-6">¿Estás seguro de que deseas eliminar TODOS los datos de la tabla? Esta acción no se puede deshacer.</p>
+            <div class="flex justify-center space-x-4">
+                <button id="confirm-empty-btn" class="btn-danger">Sí, estoy seguro</button>
+                <button id="cancel-empty-btn" class="btn-secondary">Cancelar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para añadir/editar usuario -->
+    <div id="user-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="user-modal-title" class="text-2xl font-bold mb-4">Añadir Nuevo Usuario ➕</h3>
+            <div class="space-y-4">
+                <div>
+                    <label for="modal-username" class="block text-sm font-medium text-gray-700">Usuario Vici</label>
+                    <input type="text" id="modal-username" class="input-field" placeholder="ej. usuario01">
+                </div>
+                <div>
+                    <label for="modal-name" class="block text-sm font-medium text-gray-700">Nombre</label>
+                    <input type="text" id="modal-name" class="input-field" placeholder="ej. Juan Pérez">
+                </div>
+                <div>
+                    <label for="modal-role" class="block text-sm font-medium text-gray-700">Rol</label>
+                    <select id="modal-role" class="input-field">
+                        <option value="user">Asesor</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="modal-score" class="block text-sm font-medium text-gray-700">Puntaje General</label>
+                    <input type="number" id="modal-score" class="input-field" min="0" max="100">
+                </div>
+                <div>
+                    <label for="modal-calls-goal" class="block text-sm font-medium text-gray-700">Meta de Llamadas</label>
+                    <input type="number" id="modal-calls-goal" class="input-field" min="0" max="100">
+                </div>
+                <div>
+                    <label for="modal-comments" class="block text-sm font-medium text-gray-700">Comentarios Supervisor</label>
+                    <textarea id="modal-comments" class="input-field h-24"></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-4 mt-6">
+                <button id="save-user-btn" class="btn-primary">Guardar ✅</button>
+                <button id="cancel-user-btn" class="btn-secondary">Cancelar ❌</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Edición de Detalles de Usuario -->
+    <div id="details-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="details-modal-title" class="text-2xl font-bold">Detalles de Usuario</h3>
+                <div class="space-x-2">
+                    <button id="save-details-btn-top" class="btn-primary text-sm px-4 py-2">Guardar ✅</button>
+                    <button id="cancel-details-btn-top" class="btn-secondary text-sm px-4 py-2">Cancelar ❌</button>
+                </div>
+            </div>
+            <div class="space-y-6">
+                <!-- Links y textos -->
+                <div>
+                    <h4 class="font-bold text-lg mb-2">Enlaces y Textos del Dashboard</h4>
+                    <label for="details-evaluation-link" class="block text-sm font-medium text-gray-700">Enlace de Detalles de Evaluación</label>
+                    <input type="text" id="details-evaluation-link" class="input-field mb-2">
+                    <label for="details-plan-link" class="block text-sm font-medium text-gray-700">Enlace de Plan de Mejora</label>
+                    <input type="text" id="details-plan-link" class="input-field mb-2">
+                    <label for="details-plan-text" class="block text-sm font-medium text-gray-700">Texto del Plan de Mejora</label>
+                    <textarea id="details-plan-text" class="input-field h-24"></textarea>
+                </div>
+                <!-- Gráfica de Tendencias -->
+                <div>
+                    <h4 class="font-bold text-lg mb-2">Tendencias Mensuales</h4>
+                    <div class="flex space-x-4 mb-2">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Hace 2 Meses</label>
+                            <input type="number" id="details-monthly-score-0" class="input-field" min="0" max="100" step="0.1">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Mes Anterior</label>
+                            <input type="number" id="details-monthly-score-1" class="input-field" min="0" max="100" step="0.1">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Mes Actual</label>
+                            <input type="number" id="details-monthly-score-2" class="input-field" min="0" max="100" step="0.1">
+                        </div>
+                    </div>
+                </div>
+                <!-- Categorías y Criterios -->
+                <div id="details-categories-container">
+                    <h4 class="font-bold text-lg mb-2">Categorías de Evaluación</h4>
+                    <!-- Las categorías se generarán aquí -->
+                </div>
+                <!-- Insignias -->
+                <div>
+                    <h4 class="font-bold text-lg mb-2">Insignias</h4>
+                    <div id="details-badges-container" class="space-y-2">
+                        <!-- Las insignias se generarán aquí -->
+                    </div>
+                    <button id="add-badge-btn" class="btn-primary text-sm px-4 py-2 mt-4">Añadir Insignia ➕</button>
+                    <h4 class="font-bold text-lg mt-6 mb-2">Próximas Insignias</h4>
+                    <div id="details-upcoming-badges-container" class="space-y-2">
+                        <!-- Las próximas insignias se generarán aquí -->
+                    </div>
+                    <button id="add-upcoming-badge-btn" class="btn-primary text-sm px-4 py-2 mt-4">Añadir Próxima Insignia 🌟</button>
+                </div>
+                <!-- Tendencias -->
+                <div>
+                    <h4 class="font-bold text-lg mb-2">Datos de Tendencias</h4>
+                    <div id="details-tendencies-container" class="space-y-2">
+                        <!-- Los datos de tendencias se generarán aquí -->
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-4 mt-6">
+                <button id="save-details-btn-bottom" class="btn-primary">Guardar ✅</button>
+                <button id="cancel-details-btn-bottom" class="btn-secondary">Cancelar ❌</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar Categorías y Criterios -->
+    <div id="categories-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="text-2xl font-bold mb-4">Editar Categorías y Criterios 🏷️</h3>
+            <div id="categories-list-container" class="space-y-4">
+                <!-- Las categorías se cargarán aquí -->
+            </div>
+            <div class="flex justify-end space-x-4 mt-6">
+                <button id="add-category-btn" class="btn-primary">Añadir Categoría ➕</button>
+                <button id="save-categories-btn" class="btn-primary">Guardar Cambios ✅</button>
+                <button id="cancel-categories-btn" class="btn-secondary">Cerrar ❌</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para editar Tendencias -->
+    <div id="tendencies-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="text-2xl font-bold mb-4">Editar Tendencias 📈</h3>
+            <div id="tendencies-list-container" class="space-y-4">
+                <!-- Las categorías de tendencias se cargarán aquí -->
+            </div>
+            <div class="flex justify-end space-x-4 mt-6">
+                <button id="add-tendency-btn" class="btn-primary">Añadir Tendencia ➕</button>
+                <button id="save-tendencies-btn" class="btn-primary">Guardar Cambios ✅</button>
+                <button id="cancel-tendencies-btn" class="btn-secondary">Cerrar ❌</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Objeto de simulación de base de datos
+        let users = {
+            usuario01: { role: 'user', viciCode: 'vici01' },
+            usuario02: { role: 'user', viciCode: 'vici02' },
+            usuario03: { role: 'user', viciCode: 'vici03' },
+            usuario04: { role: 'user', viciCode: 'vici04' },
+            usuario05: { role: 'user', viciCode: 'vici05' },
+            usuario06: { role: 'user', viciCode: 'vici06' },
+            usuario07: { role: 'user', viciCode: 'vici07' },
+            usuario08: { role: 'user', viciCode: 'vici08' },
+            usuario09: { role: 'user', viciCode: 'vici09' },
+            usuario10: { role: 'user', viciCode: 'vici10' },
+            usuario11: { role: 'user', viciCode: 'vici11' },
+            usuario12: { role: 'user', viciCode: 'vici12' },
+            usuario13: { role: 'user', viciCode: 'vici13' },
+            usuario14: { role: 'user', viciCode: 'vici14' },
+            usuario15: { role: 'user', viciCode: 'vici15' },
+            usuario16: { role: 'user', viciCode: 'vici16' },
+            usuario17: { role: 'user', viciCode: 'vici17' },
+            usuario18: { role: 'user', viciCode: 'vici18' },
+            admin: { role: 'admin', viciCode: 'admin_vici' }
+        };
+
+        // Paleta de colores para las tarjetas
+        const cardColors = [
+            '#2a6aff', // Azul principal
+            '#ff8500', // Naranja principal
+            '#00a896', // Verde azulado
+            '#c7438c', // Rosa oscuro
+            '#735d78', // Gris violeta
+            '#b39bc8', // Lila
+            '#f2e9e4', // Crema
+            '#4361ee', // Azul claro
+        ];
+        
+        // Datos de evaluación simulados para cada usuario
+        let userData = JSON.parse(localStorage.getItem('userData')) || {
+            usuario01: {
+                name: 'María Pérez',
+                generalScore: 92,
+                callsGoal: 95,
+                supervisorComments: 'Pedro, has demostrado un excelente desempeño este mes. Tu atención a los alumnos es destacable y sigues los procesos de manera consistente. Debes mejorar en los tiempos de respuesta para alcanzar los objetivos del equipo.',
+                monthlyScores: [90, 91, 92],
+                evaluationLink: 'https://example.com/detalles/usuario01',
+                improvementPlanLink: 'https://example.com/crear-plan/usuario01',
+                improvementPlanText: 'Instrucciones para el Plan de Mejora. A partir de los resultados de tu evaluación, identifica de 3 a 4 áreas de oportunidad y describe acciones concretas que puedas implementar para mejorarlas. Indica el plazo estimado y cómo darás seguimiento a cada acción. Sé específico y realista para facilitar el cumplimiento y la evaluación de avances. Ingresa al siguiente enlace, redacta y establece tu plan de mejora antes del 11 de septiembre de 2025.',
+                majorImprovement: 'Incremento del 5% en la tasa de reincorporación, superando la meta del equipo.',
+                criticalArea: 'Mantener la agilidad en respuestas de WhatsApp durante picos de alta demanda.',
+                badges: [
+                    { title: 'Maestro(a) de Procesos', comment: 'Reconoce la excelencia en el seguimiento de procesos académicos y administrativos.' },
+                    { title: 'Campeón(a) de Retención', comment: 'Otorgada por el éxito en la retención de la matrícula estudiantil.' },
+                    { title: 'Experto(a) en WhatsApp', comment: 'Reconocimiento por la eficiencia y calidad en la comunicación a través de WhatsApp.' },
+                    { title: 'Estrella del Módulo', comment: 'Premio por el desempeño general sobresaliente en el módulo.' }
+                ],
+                upcomingBadges: [
+                    { strength: 'Mantener consistencia en procesos de reincorporación.', goal: 'Alcanzar el 95% de reincorporación.' },
+                    { strength: 'Mejorar el tiempo de respuesta en llamadas.', goal: 'Reducir el tiempo promedio a 1 minuto y 30 segundos.' }
+                ],
+                categories: [
+                    {
+                        name: 'Retención',
+                        emoji: '🤝',
+                        score: 7,
+                        supervisor: 'Se ha logrado la meta de retención del mes.',
+                        quality: 'Se utiliza la columna de retención de CRM de manera adecuada.',
+                        criteria: [
+                            { text: 'Seguimiento a población morosa.', score: 8 },
+                            { text: 'Total de bajas de alumnos con morosidad.', score: 7 },
+                            { text: 'Uso adecuado y oportuno de la columna de retención de CRM...', score: 6 },
+                            { text: 'Retención y bajas pagadas.', score: 7 }
+                        ]
+                    },
+                    {
+                        name: 'Reincorporación',
+                        emoji: '🔄',
+                        score: 9,
+                        supervisor: 'Excelente reincorporación de bajas por no pago.',
+                        quality: 'Cierre efectivo de prospectos reingresados y registro correcto.',
+                        criteria: [
+                            { text: 'Bajas por no pago.', score: 9 },
+                            { text: 'Búsqueda y difusión de promociones.', score: 9 },
+                            { text: 'Registro y seguimiento.', score: 9 },
+                            { text: 'Cierre de prospectos.', score: 9 }
+                        ]
+                    },
+                    {
+                        name: 'Procesos',
+                        emoji: '⚙️',
+                        score: 8,
+                        supervisor: 'Se ha mejorado en el seguimiento de procesos académicos.',
+                        quality: 'Se ha incrementado la productividad en procesos académicos como cambio de carrera y materias adicionales.',
+                        criteria: [
+                            { text: 'Búsqueda de alumnos por estatus y perfil: semana 1 a la semana 4.', score: 8 },
+                            { text: 'Procesos académicos: Cambio de carrera y/o programa, Cambio de modelo educativo, Cambio de módulo, Exámenes extraordinarios, Materias adicionales, Programa de inglés y Reducción de materias.', score: 8 }
+                        ]
+                    },
+                    {
+                        name: 'Productividad',
+                        emoji: '📈',
+                        score: 7,
+                        supervisor: 'Mantiene buena productividad en llamadas y chats.',
+                        quality: 'La información es pertinente y aporta valor a los alumnos.',
+                        criteria: [
+                            { text: 'Total de llamadas realizadas.', score: 7 },
+                            { text: 'Mensajes enviados y trabajo en equipo.', score: 7 },
+                            { text: 'La publicación es pertinente y aporta valor a los alumnos.', score: 7 }
+                        ]
+                    },
+                    {
+                        name: 'Atención',
+                        emoji: '🤝',
+                        score: 9,
+                        supervisor: 'Comunicación clara y redacción impecable.',
+                        quality: 'El mensaje es claro, bien estructurado y sin errores ortográficos.',
+                        criteria: [
+                            { text: 'Redacción impecable y sin errores ortográficos.', score: 9 },
+                            { text: 'El mensaje es claro, bien estructurado y fácil de entender.', score: 9 },
+                            { text: 'Se utilizan imágenes, videos o elementos gráficos llamativos y bien diseñados.', score: 9 }
+                        ]
+                    },
+                    {
+                        name: 'Actividades Administrativas',
+                        emoji: '📝',
+                        score: 9,
+                        supervisor: 'Registro de actividades en tiempo y forma.',
+                        quality: 'Mantiene sinergia con otros departamentos y es proactivo.',
+                        criteria: [
+                            { text: 'Asigna y actualiza perfiles.', score: 9 },
+                            { text: 'Especifica a través de que medio abordó al alumno.', score: 9 },
+                            { text: 'Incluye fecha y comentario de búsqueda.', score: 9 },
+                            { text: 'Hace mención de los trámites en los que apoya al alumno.', score: 9 },
+                            { text: 'La información reportada coincide con las actividades en los diferentes medios de contacto que maneja.', score: 9 },
+                            { text: 'Registra en tiempo (diario) sus actividades en el reporte de seguimiento CRM.', score: 9 },
+                            { text: 'Mantiene comunicación y crea sinergia por los canales formales, compartiendo casos con los diferentes departamentos CE/Orientación/SE/AF/AE, etc.', score: 9 },
+                            { text: 'Es proactivo (a) en el apoyo de casos durante sus guardias.', score: 9 },
+                            { text: 'Canaliza de manera óptima las situaciones en donde se requiere la intervención de otro departamento.', score: 9 },
+                            { text: 'Organiza sus tiempos para...', score: 9 },
+                        ]
+                    }
+                ],
+                tendenciesData: [
+                    { category: 'Retención', data: [7.5, 7.8, 8.0, 7.9, 8.1, 8.3, 8.2, 8.5, 8.4, 8.6, 8.7, 8.8] },
+                    { category: 'Reincorporación', data: [8.0, 8.2, 8.5, 8.4, 8.6, 8.8, 8.9, 9.0, 9.1, 9.3, 9.4, 9.5] },
+                    { category: 'Procesos', data: [7.0, 7.2, 7.5, 7.8, 8.0, 8.1, 8.3, 8.5, 8.6, 8.7, 8.8, 8.9] },
+                    { category: 'Productividad', data: [8.5, 8.4, 8.6, 8.8, 8.7, 8.9, 9.0, 9.1, 9.2, 9.3, 9.4, 9.5] },
+                    { category: 'Atención', data: [9.0, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.9, 10.0] },
+                    { category: 'Actividades Administrativas', data: [8.8, 8.9, 9.0, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9] }
+                ]
+            },
+            // Datos simulados para otros usuarios
+            usuario02: {
+                name: 'Juan Varela',
+                generalScore: 85,
+                callsGoal: 90,
+                supervisorComments: 'Juan, tu desempeño ha sido sólido este mes. Has mejorado en el manejo de casos complejos, pero necesitas ser más proactivo en la comunicación interdepartamental.',
+                monthlyScores: [82, 84, 85],
+                evaluationLink: 'https://example.com/detalles/usuario02',
+                improvementPlanLink: 'https://example.com/crear-plan/usuario02',
+                improvementPlanText: 'Instrucciones para el Plan de Mejora. A partir de los resultados de tu evaluación, identifica de 3 a 4 áreas de oportunidad y describe acciones concretas que puedas implementar para mejorarlas. Indica el plazo estimado y cómo darás seguimiento a cada acción. Sé específico y realista para facilitar el cumplimiento y la evaluación de avances. Ingresa al siguiente enlace, redacta y establece tu plan de mejora antes del 11 de septiembre de 2025.',
+                majorImprovement: 'Mejoró un 10% en el manejo de casos de cambio de carrera.',
+                criticalArea: 'Comunicación con el departamento de Orientación para agilizar trámites.',
+                badges: [
+                    { title: 'Maestro(a) de Procesos', comment: 'Reconoce la excelencia en el seguimiento de procesos académicos y administrativos.' },
+                ],
+                upcomingBadges: [
+                    { strength: 'Agilizar respuestas en WhatsApp.', goal: 'Reducir el tiempo de respuesta a menos de 5 minutos.' },
+                    { strength: 'Mejorar el cierre de prospectos.', goal: 'Lograr un 90% de cierre en prospectos reingresados.' }
+                ],
+                categories: [
+                    {
+                        name: 'Retención',
+                        emoji: '🤝',
+                        score: 6,
+                        supervisor: 'Necesita más seguimiento a población morosa.',
+                        quality: 'Falta registro adecuado de movimientos en CRM.',
+                        criteria: [
+                            { text: 'Seguimiento a población morosa.', score: 5 },
+                            { text: 'Total de bajas de alumnos con morosidad.', score: 6 },
+                            { text: 'Uso adecuado y oportuno de la columna de retención de CRM...', score: 7 },
+                            { text: 'Retención y bajas pagadas.', score: 6 }
+                        ]
+                    },
+                    {
+                        name: 'Reincorporación',
+                        emoji: '🔄',
+                        score: 8,
+                        supervisor: 'Buen manejo de la búsqueda y difusión de promociones.',
+                        quality: 'Necesita mejorar el cierre de prospectos.',
+                        criteria: [
+                            { text: 'Bajas por no pago.', score: 8 },
+                            { text: 'Búsqueda y difusión de promociones.', score: 8 },
+                            { text: 'Registro y seguimiento.', score: 8 },
+                            { text: 'Cierre de prospectos.', score: 7 }
+                        ]
+                    },
+                    {
+                        name: 'Procesos',
+                        emoji: '⚙️',
+                        score: 7,
+                        supervisor: 'Manejo de procesos académicos.',
+                        quality: 'Falta mejorar en el manejo de exámenes extraordinarios.',
+                        criteria: [
+                            { text: 'Búsqueda de alumnos por estatus y perfil: semana 1 a la semana 4.', score: 7 },
+                            { text: 'Procesos académicos: Cambio de carrera y/o programa, Cambio de modelo educativo, Cambio de módulo, Exámenes extraordinarios, Materias adicionales, Programa de inglés y Reducción de materias.', score: 7 }
+                        ]
+                    },
+                    {
+                        name: 'Productividad',
+                        emoji: '📈',
+                        score: 8,
+                        supervisor: 'Buenas métricas de llamadas y mensajes.',
+                        quality: 'La publicación es pertinente y aporta valor.',
+                        criteria: [
+                            { text: 'Total de llamadas realizadas.', score: 8 },
+                            { text: 'Mensajes enviados y trabajo en equipo.', score: 8 },
+                            { text: 'La publicación es pertinente y aporta valor a los alumnos.', score: 8 }
+                        ]
+                    },
+                    {
+                        name: 'Atención',
+                        emoji: '🤝',
+                        score: 9,
+                        supervisor: 'Buena redacción y comunicación.',
+                        quality: 'El mensaje es claro y fácil de entender.',
+                        criteria: [
+                            { text: 'Redacción impecable y sin errores ortográficos.', score: 9 },
+                            { text: 'El mensaje es claro, bien estructurado y fácil de entender.', score: 9 },
+                            { text: 'Se utilizan imágenes, videos o elementos gráficos llamativos y bien diseñados.', score: 9 }
+                        ]
+                    },
+                    {
+                        name: 'Actividades Administrativas',
+                        emoji: '📝',
+                        score: 8,
+                        supervisor: 'Registro de actividades en tiempo y forma.',
+                        quality: 'Falta mejorar en la comunicación con otros departamentos.',
+                        criteria: [
+                            { text: 'Asigna y actualiza perfiles.', score: 8 },
+                            { text: 'Especifica a través de que medio abordó al alumno.', score: 8 },
+                            { text: 'Incluye fecha y comentario de búsqueda.', score: 8 },
+                            { text: 'Hace mención de los trámites en los que apoya al alumno.', score: 8 },
+                            { text: 'La información reportada coincide con las actividades en los diferentes medios de contacto que maneja.', score: 8 },
+                            { text: 'Registra en tiempo (diario) sus actividades en el reporte de seguimiento CRM.', score: 8 },
+                            { text: 'Mantiene comunicación y crea sinergia por los canales formales, compartiendo casos con los diferentes departamentos CE/Orientación/SE/AF/AE, etc.', score: 8 },
+                            { text: 'Es proactivo (a) en el apoyo de casos durante sus guardias.', score: 8 },
+                            { text: 'Canaliza de manera óptima las situaciones en donde se requiere la intervención de otro departamento.', score: 8 },
+                            { text: 'Organiza sus tiempos para...', score: 8 },
+                        ]
+                    }
+                ],
+                tendenciesData: [
+                    { category: 'Retención', data: [6.5, 6.8, 7.0, 7.2, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8.0, 8.1] },
+                    { category: 'Reincorporación', data: [7.0, 7.2, 7.5, 7.8, 8.0, 8.1, 8.3, 8.5, 8.6, 8.7, 8.8, 8.9] },
+                    { category: 'Procesos', data: [7.5, 7.6, 7.8, 7.9, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7] },
+                    { category: 'Productividad', data: [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 9.0, 9.1] },
+                    { category: 'Atención', data: [9.0, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.9, 10.0] },
+                    { category: 'Actividades Administrativas', data: [8.5, 8.6, 8.7, 8.8, 8.9, 9.0, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6] }
+                ]
+            },
+            // ... (Se pueden agregar más usuarios aquí de forma similar)
+            // Se puede extender esta lógica para generar datos aleatorios si se necesitan los 18 usuarios.
+        };
+        for (let i = 3; i <= 18; i++) {
+            const userKey = 'usuario' + String(i).padStart(2, '0');
+            userData[userKey] = {
+                name: 'Asesor ' + i,
+                generalScore: Math.floor(Math.random() * 20) + 80, // Score entre 80 y 99
+                callsGoal: Math.floor(Math.random() * 10) + 90, // Meta entre 90 y 99
+                supervisorComments: 'Comentario general para ' + userKey + '.',
+                monthlyScores: [
+                    Math.floor(Math.random() * 20) + 75,
+                    Math.floor(Math.random() * 20) + 80,
+                    Math.floor(Math.random() * 20) + 85
+                ],
+                evaluationLink: `https://example.com/detalles/usuario${String(i).padStart(2, '0')}`,
+                improvementPlanLink: `https://example.com/crear-plan/usuario${String(i).padStart(2, '0')}`,
+                improvementPlanText: 'Instrucciones genéricas para el plan de mejora del Asesor ' + i + '.',
+                majorImprovement: 'Mejoró en X',
+                criticalArea: 'Necesita mejorar en Y',
+                badges: [
+                    { title: 'Maestro(a) de Procesos', comment: 'Reconocimiento a su excelencia.' },
+                ],
+                upcomingBadges: [
+                    { strength: 'Fortaleza genérica.', goal: 'Meta genérica.' }
+                ],
+                categories: [
+                    { name: 'Retención', emoji: '🤝', score: Math.floor(Math.random() * 4) + 6, supervisor: 'Comentario de supervisión.', quality: 'Comentario de calidad.', criteria: [{ text: 'Criterio 1', score: 8 }, { text: 'Criterio 2', score: 7 }] },
+                    { name: 'Reincorporación', emoji: '🔄', score: Math.floor(Math.random() * 4) + 6, supervisor: 'Comentario de supervisión.', quality: 'Comentario de calidad.', criteria: [{ text: 'Criterio 1', score: 8 }, { text: 'Criterio 2', score: 7 }] },
+                    { name: 'Procesos', emoji: '⚙️', score: Math.floor(Math.random() * 4) + 6, supervisor: 'Comentario de supervisión.', quality: 'Comentario de calidad.', criteria: [{ text: 'Criterio 1', score: 8 }, { text: 'Criterio 2', score: 7 }] },
+                    { name: 'Productividad', emoji: '📈', score: Math.floor(Math.random() * 4) + 6, supervisor: 'Comentario de supervisión.', quality: 'Comentario de calidad.', criteria: [{ text: 'Criterio 1', score: 8 }, { text: 'Criterio 2', score: 7 }] },
+                    { name: 'Atención', emoji: '🤝', score: Math.floor(Math.random() * 4) + 6, supervisor: 'Comentario de supervisión.', quality: 'Comentario de calidad.', criteria: [{ text: 'Criterio 1', score: 8 }, { text: 'Criterio 2', score: 7 }] },
+                    { name: 'Actividades Administrativas', emoji: '📝', score: Math.floor(Math.random() * 4) + 6, supervisor: 'Comentario de supervisión.', quality: 'Comentario de calidad.', criteria: [{ text: 'Criterio 1', score: 8 }, { text: 'Criterio 2', score: 7 }] },
+                ],
+                tendenciesData: [
+                    { category: 'Retención', data: [7, 7.2, 7.5, 7.6, 7.8, 8, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] },
+                    { category: 'Reincorporación', data: [8, 8.2, 8.4, 8.5, 8.7, 8.8, 8.9, 9, 9.1, 9.2, 9.3, 9.4] },
+                    { category: 'Procesos', data: [7.5, 7.6, 7.7, 7.8, 7.9, 8, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] },
+                    { category: 'Productividad', data: [8.5, 8.6, 8.7, 8.8, 8.9, 9, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6] },
+                    { category: 'Atención', data: [9, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.9, 10] },
+                    { category: 'Actividades Administrativas', data: [8.8, 8.9, 9, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9] }
+                ]
+            };
+        }
+        
+        // Criterios de evaluación
+        let categoriesAndCriteria = JSON.parse(localStorage.getItem('categoriesAndCriteria')) || [
+            { name: 'Retención', emoji: '🤝', criteria: [ 'Seguimiento a población morosa.', 'Total de bajas de alumnos con morosidad.', 'Uso adecuado y oportuno de la columna de retención de CRM...', 'Retención y bajas pagadas.' ] },
+            { name: 'Reincorporación', emoji: '🔄', criteria: [ 'Bajas por no pago.', 'Búsqueda y difusión de promociones.', 'Registro y seguimiento.', 'Cierre de prospectos.' ] },
+            { name: 'Procesos', emoji: '⚙️', criteria: [ 'Búsqueda de alumnos por estatus y perfil: semana 1 a la semana 4.', 'Procesos académicos: Cambio de carrera y/o programa, Cambio de modelo educativo, Cambio de módulo, Exámenes extraordinarios, Materias adicionales, Programa de inglés y Reducción de materias.' ] },
+            { name: 'Productividad', emoji: '📈', criteria: [ 'Total de llamadas realizadas.', 'Mensajes enviados y trabajo en equipo.', 'La publicación es pertinente y aporta valor a los alumnos.' ] },
+            { name: 'Atención', emoji: '🤝', criteria: [ 'Redacción impecable y sin errores ortográficos.', 'El mensaje es claro, bien estructurado y fácil de entender.', 'Se utilizan imágenes, videos o elementos gráficos llamativos y bien diseñados.' ] },
+            { name: 'Actividades Administrativas', emoji: '📝', criteria: [ 'Asigna y actualiza perfiles.', 'Especifica a través de que medio abordó al alumno.', 'Incluye fecha y comentario de búsqueda.', 'Hace mención de los trámites en los que apoya al alumno.', 'La información reportada coincide con las actividades en los diferentes medios de contacto que maneja.', 'Registra en tiempo (diario) sus actividades en el reporte de seguimiento CRM.', 'Mantiene comunicación y crea sinergia por los canales formales, compartiendo casos con los diferentes departamentos CE/Orientación/SE/AF/AE, etc.', 'Es proactivo (a) en el apoyo de casos durante sus guardias.', 'Canaliza de manera óptima las situaciones en donde se requiere la intervención de otro departamento.', 'Organiza sus tiempos para...' ] }
+        ];
+
+        // Datos de tendencias globales
+        let globalTendencyCategories = JSON.parse(localStorage.getItem('globalTendencyCategories')) || ['Retención', 'Reincorporación', 'Procesos', 'Productividad', 'Atención', 'Actividades Administrativas'];
+        
+        let generalData = JSON.parse(localStorage.getItem('generalData')) || {
+            loginTitle: 'Evaluación Modular – Departamento de Servicios Estudiantiles 🎯',
+            loginSubtitle: 'Módulo M8, Agosto 2025 📅',
+            loginDescription: 'Consulta tu desempeño del módulo de manera detallada ingresando tu usuario Vici. 👇'
+        };
+
+
+        // Obtener elementos del DOM
+        const loginView = document.getElementById('login-view');
+        const dashboardView = document.getElementById('dashboard-view');
+        const adminView = document.getElementById('admin-view');
+        const userInput = document.getElementById('userInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const adminLogoutBtn = document.getElementById('admin-logoutBtn');
+        const adminEmptyTableBtn = document.getElementById('admin-empty-table-btn');
+        const dashboardTitle = document.getElementById('dashboard-title');
+        const userName = document.getElementById('user-name');
+        const generalScoreBar = document.getElementById('general-score-bar');
+        const generalScoreValue = document.getElementById('general-score-value');
+        const callsGoalBar = document.getElementById('calls-goal-bar');
+        const callsGoalValue = document.getElementById('calls-goal-value');
+        const categoriesContainer = document.getElementById('categories-container');
+        const supervisorComments = document.getElementById('supervisor-comments');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        
+        // Elementos de la vista de administrador
+        const userEditTableBody = document.getElementById('user-table-body');
+        const confirmModal = document.getElementById('confirm-modal');
+        const confirmEmptyBtn = document.getElementById('confirm-empty-btn');
+        const cancelEmptyBtn = document.getElementById('cancel-empty-btn');
+        const addUserBtn = document.getElementById('add-user-btn');
+        const userModal = document.getElementById('user-modal');
+        const userModalTitle = document.getElementById('user-modal-title');
+        const saveUserBtn = document.getElementById('save-user-btn');
+        const cancelUserBtn = document.getElementById('cancel-user-btn');
+        const modalUsername = document.getElementById('modal-username');
+        const modalName = document.getElementById('modal-name');
+        const modalRole = document.getElementById('modal-role');
+        const modalScore = document.getElementById('modal-score');
+        const modalCallsGoal = document.getElementById('modal-calls-goal');
+        const modalComments = document.getElementById('modal-comments');
+        const detailsModal = document.getElementById('details-modal');
+        const detailsModalTitle = document.getElementById('details-modal-title');
+        const saveDetailsBtnTop = document.getElementById('save-details-btn-top');
+        const cancelDetailsBtnTop = document.getElementById('cancel-details-btn-top');
+        const saveDetailsBtnBottom = document.getElementById('save-details-btn-bottom');
+        const cancelDetailsBtnBottom = document.getElementById('cancel-details-btn-bottom');
+        const detailsCategoriesContainer = document.getElementById('details-categories-container');
+        const editCategoriesBtn = document.getElementById('edit-categories-btn');
+        const categoriesModal = document.getElementById('categories-modal');
+        const categoriesListContainer = document.getElementById('categories-list-container');
+        const addCategoryBtn = document.getElementById('add-category-btn');
+        const saveCategoriesBtn = document.getElementById('save-categories-btn');
+        const cancelCategoriesBtn = document.getElementById('cancel-categories-btn');
+        const editTendenciesBtn = document.getElementById('edit-tendencies-btn');
+        const tendenciesModal = document.getElementById('tendencies-modal');
+        const tendenciesListContainer = document.getElementById('tendencies-list-container');
+        const addTendencyBtn = document.getElementById('add-tendency-btn');
+        const saveTendenciesBtn = document.getElementById('save-tendencies-btn');
+        const cancelTendenciesBtn = document.getElementById('cancel-tendencies-btn');
+        
+        // Elementos de Edición General
+        const editLoginTitle = document.getElementById('editLoginTitle');
+        const editLoginSubtitle = document.getElementById('editLoginSubtitle');
+        const editLoginDescription = document.getElementById('editLoginDescription');
+        const saveGeneralChangesBtn = document.getElementById('saveGeneralChangesBtn');
+
+
+        // Pestañas y contenido
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabPanes = document.querySelectorAll('.tab-pane');
+
+        // Gráfica de tendencias
+        let performanceChart;
+        const chartColors = [
+            '#2a6aff', '#ff8500', '#00a896', '#c7438c', '#735d78', '#b39bc8'
+        ];
+        
+        let trendButtons = document.querySelectorAll('.btn-toggle');
+        const selectAllBtn = document.getElementById('selectAllBtn');
+        const deselectAllBtn = document.getElementById('deselectAllBtn');
+        
+        let currentUser;
+
+        // Función para guardar los datos en localStorage
+        function saveData() {
+            localStorage.setItem('userData', JSON.stringify(userData));
+            localStorage.setItem('categoriesAndCriteria', JSON.stringify(categoriesAndCriteria));
+            localStorage.setItem('globalTendencyCategories', JSON.stringify(globalTendencyCategories));
+            localStorage.setItem('generalData', JSON.stringify(generalData));
+        }
+
+        // Función para mostrar un mensaje de error o éxito
+        function showMessage(message, isError = true) {
+            errorText.textContent = message;
+            errorMessage.classList.remove('hidden', 'translate-x-full', 'bg-red-600', 'bg-green-600');
+            errorMessage.classList.add(isError ? 'bg-red-600' : 'bg-green-600', 'translate-x-0');
+            setTimeout(() => {
+                errorMessage.classList.remove('translate-x-0');
+                errorMessage.classList.add('translate-x-full');
+                setTimeout(() => {
+                    errorMessage.classList.add('hidden');
+                }, 500);
+            }, 3000);
+        }
+
+        // Función para cambiar de vista
+        function setView(view) {
+            loginView.classList.add('hidden');
+            dashboardView.classList.add('hidden');
+            adminView.classList.add('hidden');
+            view.classList.remove('hidden');
+        }
+
+        // Lógica de autenticación y carga de datos
+        function handleLogin() {
+            const userValue = userInput.value.trim().toLowerCase();
+            const user = users[userValue];
+
+            if (!user) {
+                showMessage('Usuario no encontrado. Por favor, intente de nuevo.');
+                return;
+            }
+            
+            currentUser = userValue;
+
+            if (user.role === 'admin') {
+                renderAdminPanel();
+                setView(adminView);
+            } else {
+                if (!userData[userValue]) {
+                    showMessage('Datos de evaluación no encontrados para este usuario.');
+                    return;
+                }
+                loadDashboard(userValue);
+                setView(dashboardView);
+            }
+        }
+        
+        // Función para cargar los datos del Dashboard
+        function loadDashboard(username) {
+            const user = userData[username];
+
+            // Datos principales del login
+            document.getElementById('login-title').textContent = generalData.loginTitle;
+            document.getElementById('login-subtitle').textContent = generalData.loginSubtitle;
+            document.getElementById('login-description').textContent = generalData.loginDescription;
+            
+            // Datos principales del dashboard
+            userName.textContent = user.name;
+            dashboardTitle.textContent = `Resultados de Evaluación 📊`;
+            
+            // Pestaña de Resumen General
+            generalScoreBar.style.width = `${user.generalScore}%`;
+            generalScoreValue.textContent = `${user.generalScore}%`;
+            callsGoalBar.style.width = `${user.callsGoal}%`;
+            callsGoalValue.textContent = `${user.callsGoal}%`;
+            supervisorComments.textContent = user.supervisorComments;
+            document.getElementById('evaluation-details-link').href = user.evaluationLink;
+            document.getElementById('improvement-plan-link').href = user.improvementPlanLink;
+            document.getElementById('improvement-plan-text').textContent = user.improvementPlanText;
+            
+            renderCategories(user.categories);
+
+            // Pestaña de Tendencias
+            renderTendencias(user);
+
+            // Pestaña de Insignias
+            renderInsignias(user);
+        }
+
+        function renderCategories(categories) {
+            categoriesContainer.innerHTML = ''; // Limpiar tarjetas anteriores
+            categories.forEach((category, index) => {
+                const cardColor = cardColors[index % cardColors.length];
+                const scoreColor = category.score >= 7.0 ? 'border-green-500' : 'border-red-500';
+                const card = document.createElement('div');
+                card.className = `p-6 rounded-2xl shadow-md transition-all duration-300 hover:shadow-xl hover:scale-[1.01] overflow-hidden`;
+                card.style.backgroundColor = 'white';
+                card.style.borderTop = `8px solid ${cardColor}`;
+                card.style.setProperty('--card-color', cardColor);
+
+                const criteriaHtml = category.criteria.map(c => `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-sm text-gray-600 flex-1 pr-2">- ${c.text}</span>
+                        <span class="text-sm font-semibold">${c.score}</span>
+                    </div>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-gray-800 flex items-center">${category.name} ${category.emoji}</h3>
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-xl ${scoreColor}" style="border-width: 3px; color: ${cardColor};">${category.score}</div>
+                    </div>
+                    <div class="flex justify-center mb-4 space-x-2 text-sm">
+                        <span class="card-tab active-tab" data-tab-name="supervision" style="background-color: ${cardColor}; border-color: ${cardColor}; color: white;">Supervisión</span>
+                        <span class="card-tab" data-tab-name="quality" style="border-color: ${cardColor}; color: ${cardColor};">Calidad</span>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed min-h-[4rem] flex items-center p-2 rounded-lg bg-gray-50 mb-4" id="comment-${index}">
+                        ${category.supervisor}
+                    </p>
+                    <div class="mt-4">
+                        <button class="flex items-center justify-between w-full text-left font-semibold text-gray-700 py-2 border-t border-gray-200 criteria-toggle">
+                            Criterios de Calificación
+                            <svg class="h-5 w-5 transform transition-transform duration-300" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                        <div class="criteria-list hidden space-y-2 mt-2">
+                            ${criteriaHtml}
+                        </div>
+                    </div>
+                `;
+                categoriesContainer.appendChild(card);
+            });
+
+            // Event listeners para las pestañas de las tarjetas
+            document.querySelectorAll('.card-tab').forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    const card = e.target.closest('.rounded-2xl');
+                    const cardColor = card.style.getPropertyValue('--card-color');
+                    const tabName = e.target.dataset.tabName;
+                    const commentEl = card.querySelector('[id^="comment-"]');
+                    const index = Array.from(categoriesContainer.children).indexOf(card);
+                    const category = categories[index];
+
+                    // Resetear clases de todas las pestañas de la tarjeta
+                    card.querySelectorAll('.card-tab').forEach(t => {
+                        t.classList.remove('active-tab');
+                        t.style.backgroundColor = 'white';
+                        t.style.color = cardColor;
+                    });
+
+                    // Activar la pestaña clicada
+                    e.target.classList.add('active-tab');
+                    e.target.style.backgroundColor = cardColor;
+                    e.target.style.color = 'white';
+                    
+                    // Actualizar el comentario
+                    if (tabName === 'supervision') {
+                        commentEl.textContent = category.supervisor;
+                    } else {
+                        commentEl.textContent = category.quality;
+                    }
+                });
+            });
+
+            // Event listeners para los toggles de criterios
+            document.querySelectorAll('.criteria-toggle').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const criteriaList = btn.nextElementSibling;
+                    const arrow = btn.querySelector('svg');
+                    criteriaList.classList.toggle('hidden');
+                    arrow.classList.toggle('rotate-180');
+                });
+            });
+        }
+
+        function renderTendencias(user) {
+            // Actualizar tarjetas de comparativa mensual
+            const monthlyScores = user.monthlyScores;
+            document.getElementById('score-2-months-ago').textContent = monthlyScores[0];
+            document.getElementById('score-last-month').textContent = monthlyScores[1];
+            document.getElementById('score-current-month').textContent = monthlyScores[2];
+            document.getElementById('major-improvement-text').textContent = user.majorImprovement;
+            document.getElementById('critical-area-text').textContent = user.criticalArea;
+
+            // Destruir el gráfico anterior si existe
+            if (performanceChart) {
+                performanceChart.destroy();
+            }
+
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            // Mapear los datos del usuario a un formato compatible con Chart.js
+            const datasets = user.tendenciesData.map((d, index) => ({
+                label: d.category,
+                data: d.data,
+                borderColor: chartColors[index % chartColors.length],
+                backgroundColor: chartColors[index % chartColors.length],
+                tension: 0.4,
+                fill: false,
+                hidden: true,
+                pointStyle: 'circle',
+                pointRadius: 5,
+                pointHoverRadius: 8
+            }));
+
+            performanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'],
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                            title: {
+                                display: true,
+                                text: 'Puntaje de Evaluación'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Módulo'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false // Ocultar la leyenda de la gráfica ya que los botones la reemplazan
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeInOutQuad'
+                    }
+                }
+            });
+
+            // Lógica para los botones de la gráfica
+            trendButtons.forEach((btn, index) => {
+                btn.onclick = () => {
+                    const category = btn.dataset.category;
+                    const dataset = performanceChart.data.datasets.find(ds => ds.label === category);
+                    if (dataset) {
+                        dataset.hidden = !dataset.hidden;
+                        performanceChart.update();
+                        btn.style.backgroundColor = dataset.hidden ? '#e5e7eb' : chartColors[index % chartColors.length];
+                        btn.style.color = dataset.hidden ? '#333' : 'white';
+                    }
+                };
+            });
+
+            selectAllBtn.onclick = () => {
+                performanceChart.data.datasets.forEach(dataset => {
+                    dataset.hidden = false;
+                });
+                performanceChart.update();
+                trendButtons.forEach((btn, index) => {
+                    btn.style.backgroundColor = chartColors[index % chartColors.length];
+                    btn.style.color = 'white';
+                });
+            };
+
+            deselectAllBtn.onclick = () => {
+                performanceChart.data.datasets.forEach(dataset => {
+                    dataset.hidden = true;
+                });
+                performanceChart.update();
+                trendButtons.forEach(btn => {
+                    btn.style.backgroundColor = '#e5e7eb';
+                    btn.style.color = '#333';
+                });
+            };
+        }
+
+        function renderInsignias(user) {
+            const insigniasList = document.getElementById('insignias-list');
+            const proximasInsigniasList = document.getElementById('proximas-insignias-list');
+            insigniasList.innerHTML = '';
+            proximasInsigniasList.innerHTML = '';
+            
+            user.badges.forEach(badge => {
+                const badgeItem = document.createElement('div');
+                badgeItem.className = 'flex flex-col p-4 bg-white rounded-lg shadow-sm hover:scale-[1.01] transition-transform';
+                badgeItem.innerHTML = `
+                    <p class="font-semibold text-lg flex items-center mb-1">🏅 ${badge.title}</p>
+                    <p class="text-gray-600 text-sm">${badge.comment}</p>
+                `;
+                insigniasList.appendChild(badgeItem);
+            });
+            
+            user.upcomingBadges.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'flex flex-col p-4 bg-white rounded-lg shadow-sm hover:scale-[1.01] transition-transform';
+                itemDiv.innerHTML = `
+                    <p class="font-semibold text-md flex items-center mb-1">🌟 Fortaleza: ${item.strength}</p>
+                    <p class="text-gray-600 text-sm">Meta: ${item.goal}</p>
+                `;
+                proximasInsigniasList.appendChild(itemDiv);
+            });
+        }
+        
+        // Renderizar la tabla de usuarios en el Panel de Administrador
+        function renderAdminTable() {
+            userEditTableBody.innerHTML = '';
+            Object.keys(users).filter(key => key !== 'admin').forEach(userKey => {
+                const user = users[userKey];
+                const data = userData[userKey] || {};
+                const row = document.createElement('tr');
+                row.id = `row-${userKey}`;
+                row.innerHTML = `
+                    <td data-field="viciCode">${userKey}</td>
+                    <td data-field="name">${data.name || ''}</td>
+                    <td data-field="role">${user.role}</td>
+                    <td data-field="generalScore">${data.generalScore || ''}</td>
+                    <td data-field="callsGoal">${data.callsGoal || ''}</td>
+                    <td data-field="supervisorComments">${data.supervisorComments || ''}</td>
+                    <td class="whitespace-nowrap">
+                        <button class="btn-primary text-sm px-3 py-1 edit-row-btn" data-user="${userKey}">Editar</button>
+                        <button class="btn-danger text-sm px-3 py-1 delete-row-btn" data-user="${userKey}">Eliminar</button>
+                        <button class="btn-secondary text-sm px-3 py-1 details-btn" data-user="${userKey}">Detalles</button>
+                    </td>
+                `;
+                userEditTableBody.appendChild(row);
+            });
+            
+            // Re-adjuntar listeners después de renderizar
+            attachAdminTableListeners();
+        }
+
+        // Lógica de edición en línea
+        function handleEditRow(userKey) {
+            const row = document.getElementById(`row-${userKey}`);
+            const cells = row.querySelectorAll('td');
+            
+            cells.forEach(cell => {
+                const field = cell.dataset.field;
+                if (field && field !== 'viciCode') { // No se edita el viciCode directamente en línea
+                    const oldValue = cell.textContent;
+                    cell.innerHTML = `<input type="text" class="input-field p-1" value="${oldValue}">`;
+                }
+            });
+            
+            const actionsCell = row.querySelector('.whitespace-nowrap');
+            actionsCell.innerHTML = `
+                <button class="btn-primary text-sm px-3 py-1 save-row-btn" data-user="${userKey}">Guardar</button>
+                <button class="btn-secondary text-sm px-3 py-1 cancel-row-btn" data-user="${userKey}">Cancelar</button>
+            `;
+            
+            attachAdminTableListeners();
+        }
+
+        // Lógica para guardar la edición en línea
+        function handleSaveRow(userKey) {
+            const row = document.getElementById(`row-${userKey}`);
+            const cells = row.querySelectorAll('td');
+            const newUser = users[userKey] || { role: 'user' };
+            const newUserData = userData[userKey] || {};
+            
+            cells.forEach(cell => {
+                const field = cell.dataset.field;
+                if (field && field !== 'viciCode') {
+                    const input = cell.querySelector('input, textarea');
+                    if (input) {
+                        let value = input.value;
+                        if (field === 'generalScore' || field === 'callsGoal') {
+                            value = parseFloat(value);
+                            if (isNaN(value)) value = 0;
+                        }
+                        if (field === 'role') {
+                            newUser.role = value;
+                        } else {
+                            newUserData[field] = value;
+                        }
+                    }
+                }
+            });
+
+            users[userKey] = newUser;
+            userData[userKey] = newUserData;
+            saveData();
+            renderAdminTable();
+            showMessage('Usuario actualizado con éxito', false);
+        }
+        
+        // Lógica para cancelar la edición en línea
+        function handleCancelRow(userKey) {
+            renderAdminTable();
+        }
+
+        // Lógica para eliminar una fila
+        function handleDeleteRow(userKey) {
+            delete users[userKey];
+            delete userData[userKey];
+            saveData();
+            renderAdminTable();
+            showMessage('Usuario eliminado con éxito', false);
+        }
+
+        // Abrir modal de Detalles de Usuario
+        function openDetailsModal(userKey) {
+            const user = users[userKey];
+            const data = userData[userKey];
+            if (!user || !data) {
+                showMessage('No se encontraron datos para este usuario.');
+                return;
+            }
+            
+            detailsModalTitle.textContent = `Detalles de ${data.name}`;
+            
+            // Llenar inputs de texto
+            document.getElementById('details-evaluation-link').value = data.evaluationLink || '';
+            document.getElementById('details-plan-link').value = data.improvementPlanLink || '';
+            document.getElementById('details-plan-text').value = data.improvementPlanText || '';
+            
+            // Llenar scores mensuales
+            document.getElementById('details-monthly-score-0').value = data.monthlyScores?.[0] || '';
+            document.getElementById('details-monthly-score-1').value = data.monthlyScores?.[1] || '';
+            document.getElementById('details-monthly-score-2').value = data.monthlyScores?.[2] || '';
+            
+            // Renderizar categorías y criterios
+            renderDetailsCategories(data);
+            
+            // Renderizar insignias
+            renderDetailsBadges(data);
+
+            // Renderizar tendencias
+            renderDetailsTendencies(data);
+
+            detailsModal.style.display = 'flex';
+            
+            // Guardar el userKey en el botón de guardar
+            saveDetailsBtnTop.dataset.user = userKey;
+            saveDetailsBtnBottom.dataset.user = userKey;
+        }
+
+        function renderDetailsCategories(data) {
+            const container = document.getElementById('details-categories-container');
+            container.innerHTML = `<h4 class="font-bold text-lg mb-2">Categorías de Evaluación</h4>`;
+            data.categories.forEach((category, catIndex) => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'p-4 bg-gray-50 rounded-lg mb-4';
+                categoryDiv.innerHTML = `
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="font-semibold">${category.name}</label>
+                        <input type="number" class="input-field w-20" value="${category.score}" min="0" max="10" step="0.1" data-category-index="${catIndex}" data-field="score">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700">Comentario Supervisión</label>
+                        <textarea class="input-field h-16" data-category-index="${catIndex}" data-field="supervisor">${category.supervisor}</textarea>
+                        <label class="block text-sm font-medium text-gray-700">Comentario Calidad</label>
+                        <textarea class="input-field h-16" data-category-index="${catIndex}" data-field="quality">${category.quality}</textarea>
+                        <h5 class="font-medium mt-4">Criterios</h5>
+                        <div id="criteria-list-${catIndex}" class="space-y-2"></div>
+                    </div>
+                `;
+                container.appendChild(categoryDiv);
+
+                const criteriaList = categoryDiv.querySelector(`#criteria-list-${catIndex}`);
+                category.criteria.forEach((criterium, critIndex) => {
+                    const criteriumDiv = document.createElement('div');
+                    criteriumDiv.className = 'flex items-center space-x-2';
+                    criteriumDiv.innerHTML = `
+                        <input type="text" class="input-field flex-1" value="${criterium.text}" data-category-index="${catIndex}" data-criteria-index="${critIndex}" data-field="text">
+                        <input type="number" class="input-field w-16" value="${criterium.score}" min="0" max="10" step="0.1" data-category-index="${catIndex}" data-criteria-index="${critIndex}" data-field="score">
+                    `;
+                    criteriaList.appendChild(criteriumDiv);
+                });
+            });
+        }
+
+        function renderDetailsBadges(data) {
+            const badgesContainer = document.getElementById('details-badges-container');
+            const upcomingBadgesContainer = document.getElementById('details-upcoming-badges-container');
+            badgesContainer.innerHTML = '';
+            upcomingBadgesContainer.innerHTML = '';
+            
+            data.badges.forEach((badge, index) => {
+                badgesContainer.innerHTML += `
+                    <div class="flex space-x-2 items-center">
+                        <input type="text" class="input-field flex-1" value="${badge.title}" data-badge-type="badge" data-index="${index}" data-field="title">
+                        <input type="text" class="input-field flex-1" value="${badge.comment}" data-badge-type="badge" data-index="${index}" data-field="comment">
+                        <button class="btn-danger text-sm p-1 delete-badge-btn" data-badge-type="badge" data-index="${index}">🗑️</button>
+                    </div>
+                `;
+            });
+            data.upcomingBadges.forEach((badge, index) => {
+                 upcomingBadgesContainer.innerHTML += `
+                    <div class="flex space-x-2 items-center">
+                        <input type="text" class="input-field flex-1" value="${badge.strength}" data-badge-type="upcoming" data-index="${index}" data-field="strength">
+                        <input type="text" class="input-field flex-1" value="${badge.goal}" data-badge-type="upcoming" data-index="${index}" data-field="goal">
+                        <button class="btn-danger text-sm p-1 delete-badge-btn" data-badge-type="upcoming" data-index="${index}">🗑️</button>
+                    </div>
+                `;
+            });
+            document.querySelectorAll('.delete-badge-btn').forEach(btn => btn.addEventListener('click', handleDeleteBadge));
+        }
+
+        function handleDeleteBadge(e) {
+            const type = e.target.dataset.badgeType;
+            const index = e.target.dataset.index;
+            const userKey = saveDetailsBtnTop.dataset.user;
+            const userDataToEdit = userData[userKey];
+            
+            if (type === 'badge') {
+                userDataToEdit.badges.splice(index, 1);
+            } else if (type === 'upcoming') {
+                userDataToEdit.upcomingBadges.splice(index, 1);
+            }
+            saveData();
+            renderDetailsBadges(userDataToEdit);
+        }
+
+        document.getElementById('add-badge-btn').addEventListener('click', () => {
+            const userKey = saveDetailsBtnTop.dataset.user;
+            const userDataToEdit = userData[userKey];
+            userDataToEdit.badges.push({ title: '', comment: '' });
+            renderDetailsBadges(userDataToEdit);
+        });
+        document.getElementById('add-upcoming-badge-btn').addEventListener('click', () => {
+            const userKey = saveDetailsBtnTop.dataset.user;
+            const userDataToEdit = userData[userKey];
+            userDataToEdit.upcomingBadges.push({ strength: '', goal: '' });
+            renderDetailsBadges(userDataToEdit);
+        });
+
+        function renderDetailsTendencies(data) {
+            const tendenciesContainer = document.getElementById('details-tendencies-container');
+            tendenciesContainer.innerHTML = '';
+            data.tendenciesData.forEach((trend, index) => {
+                const trendDiv = document.createElement('div');
+                trendDiv.className = 'p-4 bg-gray-50 rounded-lg';
+                const dataInputs = trend.data.map((val, i) => `
+                    <input type="number" class="input-field w-16" value="${val}" step="0.1" data-index="${index}" data-month-index="${i}">
+                `).join('');
+                trendDiv.innerHTML = `
+                    <h5 class="font-semibold mb-2">${trend.category}</h5>
+                    <div class="flex flex-wrap gap-2">
+                        ${dataInputs}
+                    </div>
+                `;
+                tendenciesContainer.appendChild(trendDiv);
+            });
+        }
+        
+        // Guardar cambios del modal de detalles
+        function saveDetailsChanges(userKey) {
+            const data = userData[userKey];
+            
+            // Guardar links y textos
+            data.evaluationLink = document.getElementById('details-evaluation-link').value;
+            data.improvementPlanLink = document.getElementById('details-plan-link').value;
+            data.improvementPlanText = document.getElementById('details-plan-text').value;
+
+            // Guardar scores mensuales
+            data.monthlyScores[0] = parseFloat(document.getElementById('details-monthly-score-0').value) || 0;
+            data.monthlyScores[1] = parseFloat(document.getElementById('details-monthly-score-1').value) || 0;
+            data.monthlyScores[2] = parseFloat(document.getElementById('details-monthly-score-2').value) || 0;
+            
+            // Guardar categorías y criterios
+            document.querySelectorAll('#details-categories-container input, #details-categories-container textarea').forEach(input => {
+                const catIndex = input.dataset.categoryIndex;
+                const field = input.dataset.field;
+                const critIndex = input.dataset.criteriaIndex;
+
+                if (critIndex !== undefined) {
+                    if (field === 'score') {
+                        data.categories[catIndex].criteria[critIndex][field] = parseFloat(input.value) || 0;
+                    } else {
+                        data.categories[catIndex].criteria[critIndex][field] = input.value;
+                    }
+                } else {
+                    if (field === 'score') {
+                        data.categories[catIndex][field] = parseFloat(input.value) || 0;
+                    } else {
+                        data.categories[catIndex][field] = input.value;
+                    }
+                }
+            });
+
+            // Guardar insignias
+            const newBadges = [];
+            document.querySelectorAll('#details-badges-container > div').forEach(div => {
+                newBadges.push({
+                    title: div.querySelector('[data-field="title"]').value,
+                    comment: div.querySelector('[data-field="comment"]').value
+                });
+            });
+            data.badges = newBadges;
+
+            const newUpcomingBadges = [];
+            document.querySelectorAll('#details-upcoming-badges-container > div').forEach(div => {
+                newUpcomingBadges.push({
+                    strength: div.querySelector('[data-field="strength"]').value,
+                    goal: div.querySelector('[data-field="goal"]').value
+                });
+            });
+            data.upcomingBadges = newUpcomingBadges;
+
+            // Guardar datos de tendencias
+            data.tendenciesData.forEach((trend, index) => {
+                const inputs = document.querySelectorAll(`#details-tendencies-container input[data-index="${index}"]`);
+                trend.data = Array.from(inputs).map(input => parseFloat(input.value) || 0);
+            });
+
+            saveData();
+            detailsModal.style.display = 'none';
+            showMessage('Detalles de usuario guardados con éxito', false);
+        }
+
+        // Lógica del Panel de Administrador
+        function renderAdminPanel() {
+            renderAdminTable();
+            editLoginTitle.value = generalData.loginTitle;
+            editLoginSubtitle.value = generalData.loginSubtitle;
+            editLoginDescription.value = generalData.loginDescription;
+            updateChartButtons();
+        }
+
+        // Función para renderizar los botones del gráfico en el dashboard
+        function updateChartButtons() {
+            const graphBtnContainer = document.querySelector('#tendencias-content .flex-wrap');
+            graphBtnContainer.innerHTML = '';
+            globalTendencyCategories.forEach((category, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-tab btn-toggle bg-gray-200 px-4 py-2 rounded-xl text-sm';
+                btn.textContent = category;
+                btn.dataset.category = category;
+                btn.style.backgroundColor = '#e5e7eb'; // Asegurar el color inicial
+                graphBtnContainer.appendChild(btn);
+            });
+            
+            // Re-adjuntar listeners para los nuevos botones
+            trendButtons = document.querySelectorAll('.btn-toggle');
+            trendButtons.forEach((btn, index) => {
+                btn.onclick = () => {
+                    const category = btn.dataset.category;
+                    const dataset = performanceChart.data.datasets.find(ds => ds.label === category);
+                    if (dataset) {
+                        dataset.hidden = !dataset.hidden;
+                        performanceChart.update();
+                        btn.style.backgroundColor = dataset.hidden ? '#e5e7eb' : chartColors[index % chartColors.length];
+                        btn.style.color = dataset.hidden ? '#333' : 'white';
+                    }
+                };
+            });
+        }
+        
+        // Lógica de Modals
+        function closeModal(modal) {
+            modal.style.display = 'none';
+        }
+        
+        // Modal de categorías y criterios
+        function openCategoriesModal() {
+            categoriesListContainer.innerHTML = '';
+            categoriesAndCriteria.forEach((cat, index) => {
+                const catDiv = document.createElement('div');
+                catDiv.className = 'p-4 bg-gray-100 rounded-lg shadow-sm';
+                catDiv.innerHTML = `
+                    <div class="flex items-center space-x-2 mb-2">
+                        <label class="block text-sm font-medium text-gray-700">Nombre:</label>
+                        <input type="text" class="input-field flex-1" value="${cat.name}">
+                        <label class="block text-sm font-medium text-gray-700">Emoji:</label>
+                        <input type="text" class="input-field w-16" value="${cat.emoji}">
+                        <button class="btn-danger text-sm p-1 delete-category-btn" data-index="${index}">🗑️</button>
+                    </div>
+                    <div class="space-y-2 criteria-container">
+                        <h5 class="font-medium text-gray-700">Criterios:</h5>
+                        ${cat.criteria.map(crit => `<div class="flex items-center space-x-2"><input type="text" class="input-field flex-1" value="${crit}"><button class="btn-danger text-sm p-1 delete-criteria-btn">🗑️</button></div>`).join('')}
+                        <button class="btn-primary text-sm px-2 py-1 add-criteria-btn mt-2">Añadir Criterio ➕</button>
+                    </div>
+                `;
+                categoriesListContainer.appendChild(catDiv);
+            });
+            categoriesModal.style.display = 'flex';
+        }
+
+        function saveCategoriesChanges() {
+            const newCategories = [];
+            document.querySelectorAll('#categories-list-container > div').forEach(catDiv => {
+                const nameInput = catDiv.querySelector('input[type="text"]');
+                const emojiInput = catDiv.querySelectorAll('input[type="text"]')[1];
+                const criteriaInputs = catDiv.querySelectorAll('.criteria-container > div > input');
+                const criteria = Array.from(criteriaInputs).map(input => input.value);
+                
+                newCategories.push({
+                    name: nameInput.value,
+                    emoji: emojiInput.value,
+                    criteria: criteria
+                });
+            });
+            categoriesAndCriteria = newCategories;
+            saveData();
+            closeModal(categoriesModal);
+            showMessage('Categorías y Criterios guardados con éxito', false);
+        }
+
+        // Modal de tendencias
+        function openTendenciesModal() {
+            tendenciesListContainer.innerHTML = '';
+            globalTendencyCategories.forEach((cat, index) => {
+                const catDiv = document.createElement('div');
+                catDiv.className = 'p-4 bg-gray-100 rounded-lg shadow-sm flex items-center space-x-2';
+                catDiv.innerHTML = `
+                    <input type="text" class="input-field flex-1" value="${cat}">
+                    <button class="btn-danger text-sm p-1 delete-tendency-btn" data-index="${index}">🗑️</button>
+                `;
+                tendenciesListContainer.appendChild(catDiv);
+            });
+            tendenciesModal.style.display = 'flex';
+        }
+
+        function saveTendenciesChanges() {
+            const newCategories = [];
+            document.querySelectorAll('#tendencies-list-container input').forEach(input => {
+                newCategories.push(input.value);
+            });
+            globalTendencyCategories = newCategories;
+            saveData();
+            updateChartButtons();
+            closeModal(tendenciesModal);
+            showMessage('Tendencias guardadas con éxito', false);
+        }
+
+        // Lógica de Modals (Añadir/Editar Usuario)
+        let editingUserKey = null;
+
+        function openAddUserModal() {
+            userModalTitle.textContent = 'Añadir Nuevo Usuario ➕';
+            modalUsername.value = '';
+            modalName.value = '';
+            modalRole.value = 'user';
+            modalScore.value = '';
+            modalCallsGoal.value = '';
+            modalComments.value = '';
+            editingUserKey = null;
+            userModal.style.display = 'flex';
+        }
+
+        function openEditUserModal(userKey) {
+            userModalTitle.textContent = `Editar Usuario: ${userKey} ✏️`;
+            const user = users[userKey];
+            const data = userData[userKey] || {};
+            modalUsername.value = userKey;
+            modalName.value = data.name || '';
+            modalRole.value = user.role;
+            modalScore.value = data.generalScore || '';
+            modalCallsGoal.value = data.callsGoal || '';
+            modalComments.value = data.supervisorComments || '';
+            modalUsername.disabled = true; // No permitir cambiar el usuario Vici
+            editingUserKey = userKey;
+            userModal.style.display = 'flex';
+        }
+
+        function saveUserChanges() {
+            const userKey = modalUsername.value.trim().toLowerCase();
+            const name = modalName.value.trim();
+            const role = modalRole.value;
+            const score = parseFloat(modalScore.value);
+            const callsGoal = parseFloat(modalCallsGoal.value);
+            const comments = modalComments.value.trim();
+
+            if (!userKey || !name || isNaN(score) || isNaN(callsGoal)) {
+                showMessage('Por favor, completa todos los campos.');
+                return;
+            }
+
+            if (editingUserKey && editingUserKey !== userKey) {
+                showMessage('No se puede cambiar el usuario Vici.');
+                return;
+            }
+
+            if (!users[userKey]) {
+                users[userKey] = { role: role, viciCode: `vici${Math.random().toString(36).substr(2, 5)}` };
+            } else {
+                users[userKey].role = role;
+            }
+
+            userData[userKey] = {
+                name: name,
+                generalScore: score,
+                callsGoal: callsGoal,
+                supervisorComments: comments,
+                monthlyScores: userData[userKey]?.monthlyScores || [80, 85, 90], // Default
+                evaluationLink: userData[userKey]?.evaluationLink || 'https://example.com/detalles', // Default
+                improvementPlanLink: userData[userKey]?.improvementPlanLink || 'https://example.com/crear-plan', // Default
+                improvementPlanText: userData[userKey]?.improvementPlanText || 'Instrucciones para el Plan de Mejora. A partir de los resultados de tu evaluación, identifica de 3 a 4 áreas de oportunidad y describe acciones concretas que puedas implementar para mejorarlas. Indica el plazo estimado y cómo darás seguimiento a cada acción. Sé específico y realista para facilitar el cumplimiento y la evaluación de avances. Ingresa al siguiente enlace, redacta y establece tu plan de mejora antes del 11 de septiembre de 2025.', // Default
+                majorImprovement: userData[userKey]?.majorImprovement || 'Sin datos',
+                criticalArea: userData[userKey]?.criticalArea || 'Sin datos',
+                badges: userData[userKey]?.badges || [],
+                upcomingBadges: userData[userKey]?.upcomingBadges || [],
+                categories: userData[userKey]?.categories || categoriesAndCriteria.map(cat => ({
+                    name: cat.name,
+                    emoji: cat.emoji,
+                    score: 0,
+                    supervisor: '',
+                    quality: '',
+                    criteria: cat.criteria.map(crit => ({ text: crit, score: 0 }))
+                })),
+                tendenciesData: userData[userKey]?.tendenciesData || globalTendencyCategories.map(cat => ({
+                    category: cat,
+                    data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                }))
+            };
+            
+            saveData();
+            renderAdminTable();
+            closeModal(userModal);
+            showMessage('Usuario guardado con éxito', false);
+        }
+
+        // Attach listeners dynamically
+        function attachAdminTableListeners() {
+            document.querySelectorAll('.edit-row-btn').forEach(btn => btn.addEventListener('click', (e) => handleEditRow(e.target.dataset.user)));
+            document.querySelectorAll('.save-row-btn').forEach(btn => btn.addEventListener('click', (e) => handleSaveRow(e.target.dataset.user)));
+            document.querySelectorAll('.cancel-row-btn').forEach(btn => btn.addEventListener('click', (e) => handleCancelRow(e.target.dataset.user)));
+            document.querySelectorAll('.delete-row-btn').forEach(btn => btn.addEventListener('click', (e) => handleDeleteRow(e.target.dataset.user)));
+            document.querySelectorAll('.details-btn').forEach(btn => btn.addEventListener('click', (e) => openDetailsModal(e.target.dataset.user)));
+        }
+        
+        // Event listeners principales
+        window.onload = () => {
+             document.getElementById('login-title').textContent = generalData.loginTitle;
+             document.getElementById('login-subtitle').textContent = generalData.loginSubtitle;
+             document.getElementById('login-description').textContent = generalData.loginDescription;
+        };
+
+        loginBtn.addEventListener('click', handleLogin);
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                handleLogin();
+            }
+        });
+        logoutBtn.addEventListener('click', () => {
+            setView(loginView);
+            userInput.value = ''; // Limpiar el campo de usuario
+            // Reiniciar la vista del dashboard a la primera pestaña
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            tabPanes.forEach(pane => pane.classList.add('hidden'));
+            document.querySelector('.tab-btn[data-tab="resumen"]').classList.add('active');
+            document.getElementById('resumen-content').classList.remove('hidden');
+        });
+        adminLogoutBtn.addEventListener('click', () => {
+            setView(loginView);
+            userInput.value = '';
+        });
+        
+        // Manejador de pestañas
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tab = button.dataset.tab;
+                
+                // Desactivar todas las pestañas y ocultar los contenidos
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabPanes.forEach(pane => pane.classList.add('hidden'));
+                
+                // Activar la pestaña y mostrar el contenido correspondiente
+                button.classList.add('active');
+                document.getElementById(`${tab}-content`).classList.remove('hidden');
+            });
+        });
+        
+        // Lógica de los botones del Panel de Administrador
+        adminEmptyTableBtn.addEventListener('click', () => {
+            confirmModal.style.display = 'flex';
+        });
+        
+        confirmEmptyBtn.addEventListener('click', () => {
+            users = { admin: users.admin };
+            userData = {};
+            saveData();
+            renderAdminTable();
+            closeModal(confirmModal);
+            showMessage('La tabla ha sido vaciada con éxito', false);
+        });
+        
+        cancelEmptyBtn.addEventListener('click', () => {
+            closeModal(confirmModal);
+        });
+        
+        addUserBtn.addEventListener('click', openAddUserModal);
+        cancelUserBtn.addEventListener('click', () => closeModal(userModal));
+        saveUserBtn.addEventListener('click', saveUserChanges);
+        
+        // Listeners para los botones de Guardar/Cancelar en el modal de detalles
+        saveDetailsBtnTop.addEventListener('click', (e) => saveDetailsChanges(e.target.dataset.user));
+        saveDetailsBtnBottom.addEventListener('click', (e) => saveDetailsChanges(e.target.dataset.user));
+        cancelDetailsBtnTop.addEventListener('click', () => closeModal(detailsModal));
+        cancelDetailsBtnBottom.addEventListener('click', () => closeModal(detailsModal));
+
+        // Listeners para los botones de edición de categorías y tendencias
+        editCategoriesBtn.addEventListener('click', openCategoriesModal);
+        editTendenciesBtn.addEventListener('click', openTendenciesModal);
+        
+        cancelCategoriesBtn.addEventListener('click', () => closeModal(categoriesModal));
+        saveCategoriesBtn.addEventListener('click', saveCategoriesChanges);
+        addCategoryBtn.addEventListener('click', () => {
+            const newCategoryDiv = document.createElement('div');
+            newCategoryDiv.className = 'p-4 bg-gray-100 rounded-lg shadow-sm';
+            newCategoryDiv.innerHTML = `
+                <div class="flex items-center space-x-2 mb-2">
+                    <label class="block text-sm font-medium text-gray-700">Nombre:</label>
+                    <input type="text" class="input-field flex-1" value="">
+                    <label class="block text-sm font-medium text-gray-700">Emoji:</label>
+                    <input type="text" class="input-field w-16" value="">
+                    <button class="btn-danger text-sm p-1 delete-category-btn">🗑️</button>
+                </div>
+                <div class="space-y-2 criteria-container">
+                    <h5 class="font-medium text-gray-700">Criterios:</h5>
+                    <button class="btn-primary text-sm px-2 py-1 add-criteria-btn mt-2">Añadir Criterio ➕</button>
+                </div>
+            `;
+            categoriesListContainer.appendChild(newCategoryDiv);
+            attachModalListeners();
+        });
+
+        cancelTendenciesBtn.addEventListener('click', () => closeModal(tendenciesModal));
+        saveTendenciesBtn.addEventListener('click', saveTendenciesChanges);
+        addTendencyBtn.addEventListener('click', () => {
+            const newTendencyDiv = document.createElement('div');
+            newTendencyDiv.className = 'p-4 bg-gray-100 rounded-lg shadow-sm flex items-center space-x-2';
+            newTendencyDiv.innerHTML = `
+                <input type="text" class="input-field flex-1" value="">
+                <button class="btn-danger text-sm p-1 delete-tendency-btn">🗑️</button>
+            `;
+            tendenciesListContainer.appendChild(newTendencyDiv);
+            attachModalListeners();
+        });
+
+        function attachModalListeners() {
+            document.querySelectorAll('.delete-category-btn').forEach(btn => btn.addEventListener('click', (e) => {
+                e.target.closest('.p-4.bg-gray-100').remove();
+            }));
+            document.querySelectorAll('.delete-criteria-btn').forEach(btn => btn.addEventListener('click', (e) => {
+                e.target.closest('div').remove();
+            }));
+            document.querySelectorAll('.add-criteria-btn').forEach(btn => btn.addEventListener('click', (e) => {
+                const container = e.target.closest('.criteria-container');
+                const newCrit = document.createElement('div');
+                newCrit.className = 'flex items-center space-x-2';
+                newCrit.innerHTML = `<input type="text" class="input-field flex-1" value=""><button class="btn-danger text-sm p-1 delete-criteria-btn">🗑️</button>`;
+                container.insertBefore(newCrit, e.target);
+                attachModalListeners();
+            }));
+            document.querySelectorAll('.delete-tendency-btn').forEach(btn => btn.addEventListener('click', (e) => {
+                e.target.closest('.p-4.bg-gray-100').remove();
+            }));
+        }
+        
+        attachModalListeners();
+        
+        saveGeneralChangesBtn.addEventListener('click', () => {
+            generalData.loginTitle = editLoginTitle.value;
+            generalData.loginSubtitle = editLoginSubtitle.value;
+            generalData.loginDescription = editLoginDescription.value;
+            saveData();
+            showMessage('Cambios generales guardados con éxito', false);
+            // Actualizar la vista de login en caso de que el usuario regrese
+            document.getElementById('login-title').textContent = generalData.loginTitle;
+            document.getElementById('login-subtitle').textContent = generalData.loginSubtitle;
+            document.getElementById('login-description').textContent = generalData.loginDescription;
+        });
+
+    </script>
+</body>
+</html>
